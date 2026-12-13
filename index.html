@@ -4,12 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>COMPRAS 8-BIT</title>
-<link rel="icon" type="image/png" href="favicon-96x96.png?v=4" sizes="96x96">
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=4">
-<link rel="shortcut icon" href="favicon.ico?v=4">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=4">
+<link rel="icon" type="image/png" href="favicon-96x96.png?v=5" sizes="96x96">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=5">
+<link rel="shortcut icon" href="favicon.ico?v=5">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=5">
 <meta name="apple-mobile-web-app-title" content="COMPRAS">
-<link rel="manifest" href="site.webmanifest?v=4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1c2c">
+<link rel="manifest" href="site.webmanifest?v=5">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -35,7 +37,8 @@ body {
 .brand img { width: 44px; height: 44px; image-rendering: pixelated; animation: bob 2s steps(4) infinite; }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
 h1 { font-size: 18px; color: var(--gold); text-align: center; text-shadow: 4px 4px 0 var(--black); margin: 0; }
-.sub { text-align: center; color: var(--muted); font-size: 8px; margin-bottom: 18px; }
+.sub { text-align: center; color: var(--muted); font-size: 8px; margin-bottom: 6px; }
+.status { text-align: center; font-size: 8px; margin-bottom: 18px; color: var(--green); }
 .box { background: var(--panel); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--black); padding: 14px; margin-bottom: 18px; }
 .title-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
 .title-row h2 { font-size: 10px; margin: 0; color: var(--cyan); font-weight: normal; }
@@ -109,7 +112,6 @@ li.item.done .name { text-decoration: line-through; }
   transition: opacity 0.2s; z-index: 40; max-width: 90vw; text-align: center; }
 .toast.show { opacity: 1; }
 .footer { text-align: center; color: var(--muted); font-size: 7px; margin-top: 20px; }
-.loading { text-align: center; color: var(--muted); font-size: 9px; padding: 20px 0; }
 @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -118,12 +120,12 @@ li.item.done .name { text-decoration: line-through; }
 <!-- TELA DE LOGIN -->
 <div class="wrap hidden" id="authScreen">
   <div class="brand">
-    <img src="favicon-96x96.png?v=4" alt="">
+    <img src="favicon-96x96.png?v=5" alt="">
     <h1>COMPRAS 8-BIT</h1>
-    <img src="favicon-96x96.png?v=4" alt="">
+    <img src="favicon-96x96.png?v=5" alt="">
   </div>
   <div class="sub">IDENTIFIQUE-SE PARA ENTRAR</div>
-  <div class="box">
+  <div class="box" style="margin-top:18px">
     <div class="tabs">
       <button id="tabEntrar" class="on" onclick="setMode('entrar')">ENTRAR</button>
       <button id="tabCriar" onclick="setMode('criar')">CRIAR CONTA</button>
@@ -131,7 +133,6 @@ li.item.done .name { text-decoration: line-through; }
     <div class="grid2">
       <input id="aUser" class="full" maxlength="20" placeholder="Usuário" autocomplete="username" autocapitalize="none">
       <input id="aPin" class="full" maxlength="6" placeholder="PIN (6 números)" inputmode="numeric" type="password" autocomplete="current-password">
-      <input id="aGrupo" class="full hidden" maxlength="30" placeholder="Grupo da lista (ex: casa) — quem tiver o mesmo divide a lista" autocapitalize="none">
       <button class="full green" onclick="submitAuth()">ENTRAR</button>
     </div>
     <div class="muted" style="margin-top:10px" id="authHint">Digite usuário e PIN para entrar.</div>
@@ -141,11 +142,12 @@ li.item.done .name { text-decoration: line-through; }
 <!-- APP -->
 <div class="wrap hidden" id="appScreen">
   <div class="brand">
-    <img src="favicon-96x96.png?v=4" alt="">
+    <img src="favicon-96x96.png?v=5" alt="">
     <h1>COMPRAS 8-BIT</h1>
-    <img src="favicon-96x96.png?v=4" alt="">
+    <img src="favicon-96x96.png?v=5" alt="">
   </div>
   <div class="sub" id="whoami">MISSÃO: NÃO ESQUECER NADA</div>
+  <div class="status" id="status">● ...</div>
 
   <div class="box">
     <div class="total-box">
@@ -164,7 +166,7 @@ li.item.done .name { text-decoration: line-through; }
       <button class="cyan small" onclick="shareWhats()">COMPARTILHAR</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <button class="ghost small" id="btnAdmin" class="hidden" onclick="openAdmin()">PAINEL ADMIN</button>
+      <button class="ghost small hidden" id="btnAdmin" onclick="openAdmin()">PAINEL ADMIN</button>
       <button class="danger small" onclick="logout()">SAIR</button>
     </div>
   </div>
@@ -196,7 +198,6 @@ li.item.done .name { text-decoration: line-through; }
       <button data-f="done" onclick="setFilter('done')">PEGOS</button>
     </div>
     <div id="list"></div>
-    <div class="loading" id="loading">Carregando...</div>
     <div class="empty hidden" id="empty">Lista vazia. Adicione o primeiro item!</div>
     <div class="row" style="margin-top:12px">
       <button class="ghost small" onclick="uncheckAll()">DESMARCAR TUDO</button>
@@ -210,7 +211,7 @@ li.item.done .name { text-decoration: line-through; }
     <div class="empty" id="histEmpty">Nenhuma compra finalizada ainda.</div>
   </div>
 
-  <div class="footer">Lista salva na nuvem · Favoritos e histórico ficam neste aparelho.</div>
+  <div class="footer">Funciona sem internet · Favoritos e histórico ficam neste aparelho.</div>
 </div>
 
 <!-- MODAIS -->
@@ -243,19 +244,24 @@ const SUPABASE_KEY = "sb_publishable_bHDXbsFgBTyhin9PScMlrQ_AafjVzAr";
 const SKEY = "compras8bit_sessao";
 const HKEY = "compras8bit_hist";
 const FKEY = "compras8bit_fav";
+const CKEY = "compras8bit_cache";
+const QKEY = "compras8bit_fila";
 const CATS = ["Mercado","Hortifruti","Açougue","Limpeza","Higiene","Bebidas","Outros"];
 const PALETTE = ["#ffd23f","#5bd66b","#ff5d73","#46d8ff","#ffffff"];
 
 let session = null;
-let items = [];
+let items = [];      // lista atual (cópia local)
+let queue = [];      // ações pendentes de envio: { rpc, body }
 let history = [];
 let favorites = [];
 let filter = "all";
 let mode = "entrar";
+let syncing = false;
 
 /* ---------- utilidades ---------- */
 function money(v) { return "R$ " + Number(v || 0).toFixed(2).replace(".", ","); }
 function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function fmtDate(s) { return new Date(s).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); }
 function toast(msg) {
   const el = document.getElementById("toast");
   el.textContent = msg; el.classList.add("show");
@@ -287,41 +293,105 @@ function explode(el) {
     setTimeout(() => p.remove(), 750);
   }
 }
+function totalOf(list) { return list.reduce((s, x) => s + Number(x.preco) * x.quantidade, 0); }
 
-/* ---------- Supabase (via funções RPC) ---------- */
+/* ---------- armazenamento local ---------- */
+function saveCache() { try { localStorage.setItem(CKEY, JSON.stringify(items)); } catch (e) {} }
+function loadCache() { try { items = JSON.parse(localStorage.getItem(CKEY)) || []; } catch (e) { items = []; } }
+function saveQueue() { try { localStorage.setItem(QKEY, JSON.stringify(queue)); } catch (e) {} }
+function loadQueue() { try { queue = JSON.parse(localStorage.getItem(QKEY)) || []; } catch (e) { queue = []; } }
+function loadHistoryLocal() {
+  try { history = JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { history = []; }
+  try { favorites = JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) { favorites = []; }
+}
+
+/* ---------- Supabase (funções RPC) ---------- */
 async function rpc(name, body) {
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
-    body: JSON.stringify(body || {})
-  });
+  let r;
+  try {
+    r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY },
+      body: JSON.stringify(body || {})
+    });
+  } catch (e) {
+    throw Object.assign(new Error("sem conexão"), { network: true });
+  }
   const txt = await r.text();
   let data = null;
   try { data = txt ? JSON.parse(txt) : null; } catch (e) {}
-  if (!r.ok) throw new Error((data && (data.message || data.hint)) || "Erro de conexão");
+  if (!r.ok) throw new Error((data && (data.message || data.hint)) || "Erro no servidor");
   return data;
 }
 function auth() { return { p_user: session.username, p_pin: session.pin }; }
+
+/* ---------- fila de sincronização ---------- */
+function enqueue(rpcName, body) {
+  queue.push({ rpc: rpcName, body });
+  saveQueue();
+}
+
+function commit() {
+  saveCache();
+  render();
+  sync();
+}
+
+async function sync() {
+  if (syncing || !session) return;
+  syncing = true;
+  updateStatus();
+  try {
+    while (queue.length) {
+      const op = queue[0];
+      try {
+        await rpc(op.rpc, { ...auth(), ...op.body });
+      } catch (e) {
+        if (e.network) return;                       // sem sinal: tenta depois
+        if (/inválido/i.test(e.message)) { logout(); return; }
+        toast("Erro: " + e.message);                 // erro do servidor: descarta a ação
+      }
+      queue.shift();
+      saveQueue();
+      updateStatus();
+    }
+    items = (await rpc("listar_itens", auth())) || [];
+    saveCache();
+    render();
+  } catch (e) {
+    if (!e.network && /inválido/i.test(e.message)) logout();
+  } finally {
+    syncing = false;
+    updateStatus();
+  }
+}
+
+function updateStatus() {
+  const el = document.getElementById("status");
+  if (!el) return;
+  const on = navigator.onLine;
+  const pend = queue.length ? " · " + queue.length + " pendente(s)" : "";
+  el.textContent = (on ? "● ONLINE" : "● OFFLINE") + pend + (syncing ? " · sincronizando" : "");
+  el.style.color = on ? "var(--green)" : "var(--red)";
+}
 
 /* ---------- login ---------- */
 function setMode(m) {
   mode = m;
   document.getElementById("tabEntrar").classList.toggle("on", m === "entrar");
   document.getElementById("tabCriar").classList.toggle("on", m === "criar");
-  document.getElementById("aGrupo").classList.toggle("hidden", m !== "criar");
   document.getElementById("authHint").textContent = m === "criar"
-    ? "Crie seu usuário com PIN de 6 números. Use o mesmo grupo de quem vai dividir a lista."
+    ? "Crie seu usuário com PIN de 6 números. Sua lista é só sua."
     : "Digite usuário e PIN para entrar.";
 }
 
 async function submitAuth() {
   const u = document.getElementById("aUser").value.trim().toLowerCase();
   const p = document.getElementById("aPin").value.trim();
-  const g = document.getElementById("aGrupo").value.trim();
   if (!u || !p) { toast("Preencha usuário e PIN"); return; }
   try {
     if (mode === "criar") {
-      await rpc("criar_conta", { p_user: u, p_pin: p, p_grupo: g });
+      await rpc("criar_conta", { p_user: u, p_pin: p, p_grupo: "padrao" });
       toast("CONTA CRIADA!");
     }
     const r = await rpc("entrar", { p_user: u, p_pin: p });
@@ -329,12 +399,14 @@ async function submitAuth() {
     localStorage.setItem(SKEY, JSON.stringify(session));
     startApp();
   } catch (e) {
-    toast(e.message);
+    toast(e.network ? "Sem internet para entrar pela primeira vez" : e.message);
   }
 }
 
 function logout() {
   localStorage.removeItem(SKEY);
+  localStorage.removeItem(CKEY);
+  localStorage.removeItem(QKEY);
   location.reload();
 }
 
@@ -342,73 +414,74 @@ function logout() {
 function startApp() {
   document.getElementById("authScreen").classList.add("hidden");
   document.getElementById("appScreen").classList.remove("hidden");
-  document.getElementById("whoami").textContent = `OLÁ, ${session.username.toUpperCase()} · GRUPO ${session.grupo.toUpperCase()}`;
+  document.getElementById("whoami").textContent = `OLÁ, ${session.username.toUpperCase()}`;
   document.getElementById("btnAdmin").classList.toggle("hidden", !session.admin);
   loadHistoryLocal();
-  loadItems();
-}
-
-async function loadItems() {
-  document.getElementById("loading").classList.remove("hidden");
-  try {
-    items = (await rpc("listar_itens", auth())) || [];
-  } catch (e) {
-    toast(e.message);
-    if (/inválido/i.test(e.message)) logout();
-  }
-  document.getElementById("loading").classList.add("hidden");
+  loadCache();
+  loadQueue();
   render();
+  sync();
 }
 
-async function addFromForm() {
+function addFromForm() {
   const nome = document.getElementById("inName").value.trim();
   const categoria = document.getElementById("inCat").value;
   const preco = parseFloat(document.getElementById("inPrice").value) || 0;
   const quantidade = parseInt(document.getElementById("inQty").value, 10) || 1;
   if (!nome) { toast("Digite um nome!"); return; }
-  try {
-    await rpc("salvar_item", { ...auth(), p_nome: nome, p_categoria: categoria, p_preco: preco, p_quantidade: quantidade });
-    document.getElementById("inName").value = "";
-    document.getElementById("inPrice").value = "";
-    document.getElementById("inQty").value = "1";
-    document.getElementById("inName").focus();
-    beep(660);
-    toast("ITEM ADICIONADO!");
-    await loadItems();
-  } catch (e) { toast(e.message); }
+  const it = { id: crypto.randomUUID(), nome, categoria, preco, quantidade, feito: false };
+  items.push(it);
+  enqueue("salvar_item_id", { p_id: it.id, p_nome: nome, p_categoria: categoria, p_preco: preco, p_quantidade: quantidade });
+  document.getElementById("inName").value = "";
+  document.getElementById("inPrice").value = "";
+  document.getElementById("inQty").value = "1";
+  document.getElementById("inName").focus();
+  beep(660);
+  toast("ITEM ADICIONADO!");
+  commit();
 }
 
-async function toggleDone(it, el) {
+function toggleDone(it, el) {
   if (!it.feito) { explode(el); beep(880); } else { beep(330); }
-  try {
-    await rpc("alternar_item", { ...auth(), p_id: it.id, p_feito: !it.feito });
-    await loadItems();
-  } catch (e) { toast(e.message); }
+  it.feito = !it.feito;
+  enqueue("alternar_item", { p_id: it.id, p_feito: it.feito });
+  commit();
 }
 
-async function changeQty(it, delta) {
-  try {
-    await rpc("atualizar_quantidade", { ...auth(), p_id: it.id, p_quantidade: Math.max(1, it.quantidade + delta) });
-    await loadItems();
-  } catch (e) { toast(e.message); }
+function changeQty(it, delta) {
+  it.quantidade = Math.max(1, it.quantidade + delta);
+  enqueue("atualizar_quantidade", { p_id: it.id, p_quantidade: it.quantidade });
+  commit();
 }
 
-async function removeItem(it) {
-  try { await rpc("apagar_item", { ...auth(), p_id: it.id }); await loadItems(); }
-  catch (e) { toast(e.message); }
+function removeItem(it) {
+  items = items.filter(x => x.id !== it.id);
+  enqueue("apagar_item", { p_id: it.id });
+  commit();
 }
 
-async function uncheckAll() {
-  try { await rpc("desmarcar_todos", auth()); toast("LISTA REINICIADA"); await loadItems(); }
-  catch (e) { toast(e.message); }
+function uncheckAll() {
+  items.forEach(x => x.feito = false);
+  enqueue("desmarcar_todos", {});
+  toast("LISTA REINICIADA");
+  commit();
 }
 
-async function clearChecked() {
+function clearChecked() {
   if (!items.some(x => x.feito)) { toast("Nada marcado"); return; }
-  try { await rpc("apagar_feitos", auth()); toast("ITENS PEGOS REMOVIDOS"); await loadItems(); }
-  catch (e) { toast(e.message); }
+  items = items.filter(x => !x.feito);
+  enqueue("apagar_feitos", {});
+  toast("ITENS PEGOS REMOVIDOS");
+  commit();
 }
 
+function setFilter(f) {
+  filter = f;
+  document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+  render();
+}
+
+/* ---------- favoritos ---------- */
 function isFav(nome) { return favorites.some(f => f.nome.toLowerCase() === nome.toLowerCase()); }
 function toggleFav(it) {
   if (isFav(it.nome)) {
@@ -421,14 +494,15 @@ function toggleFav(it) {
   try { localStorage.setItem(FKEY, JSON.stringify(favorites)); } catch (e) {}
   render();
 }
-async function addFavorite(i) {
+function addFavorite(i) {
   const f = favorites[i];
   if (!f) return;
-  try {
-    await rpc("salvar_item", { ...auth(), p_nome: f.nome, p_categoria: f.categoria, p_preco: f.preco, p_quantidade: 1 });
-    beep(660); toast(f.nome.toUpperCase() + " ADICIONADO");
-    await loadItems();
-  } catch (e) { toast(e.message); }
+  const it = { id: crypto.randomUUID(), nome: f.nome, categoria: f.categoria, preco: f.preco, quantidade: 1, feito: false };
+  items.push(it);
+  enqueue("salvar_item_id", { p_id: it.id, p_nome: f.nome, p_categoria: f.categoria, p_preco: f.preco, p_quantidade: 1 });
+  beep(660);
+  toast(f.nome.toUpperCase() + " ADICIONADO");
+  commit();
 }
 function removeFavorite(i) {
   favorites.splice(i, 1);
@@ -436,14 +510,7 @@ function removeFavorite(i) {
   render();
 }
 
-function setFilter(f) {
-  filter = f;
-  document.querySelectorAll(".filters button").forEach(b => b.classList.toggle("on", b.dataset.f === f));
-  render();
-}
-
-function totalOf(list) { return list.reduce((s, x) => s + Number(x.preco) * x.quantidade, 0); }
-
+/* ---------- compra ---------- */
 function openSummary() {
   if (!items.length) { toast("Lista vazia!"); return; }
   const done = items.filter(x => x.feito);
@@ -453,52 +520,47 @@ function openSummary() {
     `<div class="sum-line"><span>PEGOS</span><span>${done.length}/${items.length}</span></div>` +
     `<div class="sum-line" style="border:0"><span>TOTAL</span><span style="color:var(--green)">${money(totalOf(items))}</span></div>` +
     `<div style="margin-top:10px">${lines}</div>` +
-    `<div class="muted" style="margin-top:10px">Salvar guarda esta compra no histórico e zera a lista do grupo.</div>`;
+    `<div class="muted" style="margin-top:10px">Salvar guarda esta compra no histórico e zera sua lista.</div>`;
   document.getElementById("modal").classList.add("open");
 }
 function closeModal() { document.getElementById("modal").classList.remove("open"); }
 
-async function finishPurchase() {
+function finishPurchase() {
   const snap = {
-    id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+    id: crypto.randomUUID(),
     date: new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
     count: items.length,
     total: totalOf(items),
     items: items.map(x => ({ nome: x.nome, categoria: x.categoria, preco: x.preco, quantidade: x.quantidade }))
   };
-  try {
-    await rpc("limpar_lista", auth());
-    history.unshift(snap);
-    history = history.slice(0, 20);
-    try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch (e) {}
-    closeModal();
-    beep(880);
-    toast("COMPRA SALVA NO HISTÓRICO!");
-    await loadItems();
-  } catch (e) { toast(e.message); }
+  history.unshift(snap);
+  history = history.slice(0, 20);
+  try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch (e) {}
+  items = [];
+  enqueue("limpar_lista", {});
+  closeModal();
+  beep(880);
+  toast("COMPRA SALVA NO HISTÓRICO!");
+  commit();
 }
 
-async function repeatSnap(id) {
+function repeatSnap(id) {
   const s = history.find(h => h.id === id);
   if (!s) return;
-  try {
-    for (const x of s.items) {
-      await rpc("salvar_item", { ...auth(), p_nome: x.nome, p_categoria: x.categoria, p_preco: x.preco, p_quantidade: x.quantidade });
-    }
-    beep(660); toast("LISTA REPETIDA!");
-    await loadItems();
-  } catch (e) { toast(e.message); }
+  s.items.forEach(x => {
+    const it = { id: crypto.randomUUID(), nome: x.nome, categoria: x.categoria, preco: x.preco, quantidade: x.quantidade, feito: false };
+    items.push(it);
+    enqueue("salvar_item_id", { p_id: it.id, p_nome: x.nome, p_categoria: x.categoria, p_preco: x.preco, p_quantidade: x.quantidade });
+  });
+  beep(660);
+  toast("LISTA REPETIDA!");
+  commit();
 }
 
 function deleteSnap(id) {
   history = history.filter(h => h.id !== id);
   try { localStorage.setItem(HKEY, JSON.stringify(history)); } catch (e) {}
   render();
-}
-
-function loadHistoryLocal() {
-  try { history = JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { history = []; }
-  try { favorites = JSON.parse(localStorage.getItem(FKEY)) || []; } catch (e) { favorites = []; }
 }
 
 function shareWhats() {
@@ -508,10 +570,10 @@ function shareWhats() {
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 }
 
-/* ---------- admin ---------- */
+/* ---------- admin (precisa de internet) ---------- */
 async function openAdmin() {
   const body = document.getElementById("admBody");
-  body.innerHTML = '<div class="loading">Carregando...</div>';
+  body.innerHTML = '<div class="empty">Carregando...</div>';
   document.getElementById("admModal").classList.add("open");
   try {
     const users = (await rpc("admin_listar", auth())) || [];
@@ -519,18 +581,17 @@ async function openAdmin() {
     body.innerHTML = users.map(u => {
       const logins = (u.logins || []).map(l => "• " + fmtDate(l.entrou_em)).join("<br>") || "Nenhum login ainda";
       return `<div class="adm-user">
-        <div class="line"><b>${esc(u.username)}</b> · grupo: ${esc(u.grupo)}</div>
+        <div class="line"><b>${esc(u.username)}</b></div>
         <div class="line muted">Criado em: ${fmtDate(u.criado_em)}</div>
         <div class="line muted">Último login: ${u.ultimo_login ? fmtDate(u.ultimo_login) : "nunca"}</div>
         <div class="adm-logins">${logins}</div>
       </div>`;
     }).join("");
   } catch (e) {
-    body.innerHTML = `<div class="empty">${esc(e.message)}</div>`;
+    body.innerHTML = `<div class="empty">${esc(e.network ? "Sem internet" : e.message)}</div>`;
   }
 }
 function closeAdmin() { document.getElementById("admModal").classList.remove("open"); }
-function fmtDate(s) { return new Date(s).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }); }
 
 /* ---------- render ---------- */
 function render() {
@@ -594,11 +655,10 @@ function render() {
     list.appendChild(ul);
   });
 
-  document.getElementById("empty").classList.toggle("hidden", visible.length > 0 || document.getElementById("loading").classList.contains("hidden") === false);
+  document.getElementById("empty").classList.toggle("hidden", visible.length > 0);
 
-  const total = totalOf(items);
   const doneCount = items.filter(x => x.feito).length;
-  document.getElementById("total").textContent = money(total);
+  document.getElementById("total").textContent = money(totalOf(items));
   document.getElementById("progress").textContent = doneCount + "/" + items.length;
   document.getElementById("hpFill").style.width = (items.length ? (doneCount / items.length) * 100 : 0) + "%";
 
@@ -631,13 +691,21 @@ function render() {
     hist.appendChild(d);
   });
   document.getElementById("histEmpty").style.display = history.length ? "none" : "block";
+  updateStatus();
 }
 
+/* ---------- eventos ---------- */
+window.addEventListener("online", () => { updateStatus(); sync(); });
+window.addEventListener("offline", updateStatus);
+setInterval(sync, 20000);
 document.getElementById("inName").addEventListener("keydown", e => { if (e.key === "Enter") addFromForm(); });
 document.getElementById("aPin").addEventListener("keydown", e => { if (e.key === "Enter") submitAuth(); });
 
 /* ---------- início ---------- */
 (function init() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
   try { session = JSON.parse(localStorage.getItem(SKEY)); } catch (e) { session = null; }
   if (session && session.username && session.pin) {
     startApp();
