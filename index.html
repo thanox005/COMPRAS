@@ -708,7 +708,7 @@ function downloadOffline() {
     "localStorage.setItem('compras8bit_fila',JSON.stringify(s.fila));" +
     "localStorage.setItem('compras8bit_hist',JSON.stringify(s.hist));" +
     "localStorage.setItem('compras8bit_fav',JSON.stringify(s.fav));}" +
-    "})();</script>";
+    "})();<\/script>";
   const page = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace("<head>", "<head>" + seedScript);
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([page], { type: "text/html" }));
