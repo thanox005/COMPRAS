@@ -167,6 +167,7 @@ li.item.done .name { text-decoration: line-through; }
     </div>
     <div class="row" style="margin-top:8px">
       <button class="ghost small hidden" id="btnAdmin" onclick="openAdmin()">PAINEL ADMIN</button>
+      <button class="cyan small" onclick="downloadOffline()">BAIXAR OFFLINE</button>
       <button class="danger small" onclick="logout()">SAIR</button>
     </div>
   </div>
@@ -692,6 +693,30 @@ function render() {
   });
   document.getElementById("histEmpty").style.display = history.length ? "none" : "block";
   updateStatus();
+}
+
+/* ---------- baixar versão offline ---------- */
+function downloadOffline() {
+  if (!session) return;
+  const seed = { sessao: session, cache: items, fila: queue, hist: history, fav: favorites };
+  const data = JSON.stringify(seed).replace(/</g, "\\u003c");
+  const seedScript =
+    "<script>(function(){var s=" + data + ";" +
+    "if(!localStorage.getItem('compras8bit_sessao')){" +
+    "localStorage.setItem('compras8bit_sessao',JSON.stringify(s.sessao));" +
+    "localStorage.setItem('compras8bit_cache',JSON.stringify(s.cache));" +
+    "localStorage.setItem('compras8bit_fila',JSON.stringify(s.fila));" +
+    "localStorage.setItem('compras8bit_hist',JSON.stringify(s.hist));" +
+    "localStorage.setItem('compras8bit_fav',JSON.stringify(s.fav));}" +
+    "})();</script>";
+  const page = "<!DOCTYPE html>\n" + document.documentElement.outerHTML.replace("<head>", "<head>" + seedScript);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([page], { type: "text/html" }));
+  a.download = "compras-offline.html";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  toast("ARQUIVO BAIXADO!");
 }
 
 /* ---------- eventos ---------- */
