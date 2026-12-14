@@ -1,4 +1,4 @@
-const CACHE = "compras-v5";
+const CACHE = "compras-v6";
 const SHELL = [
   "./",
   "./index.html",
@@ -32,19 +32,27 @@ self.addEventListener("fetch", event => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Dados do Supabase nunca passam pelo cache: o app guarda a lista localmente.
+  // Dados do Supabase não passam pelo cache: o app guarda a lista localmente.
   if (url.hostname.endsWith("supabase.co")) return;
 
-  // Rede primeiro (pega a versão nova quando há internet); sem rede, usa o cache.
-  event.respondWith(
-    fetch(req)
-      .then(res => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then(cache => cache.put(req, copy));
-        }
-        return res;
-      })
-      .catch(() => caches.match(req).then(hit => hit || caches.match("./index.html")))
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    try {
+      // Com internet: pega a versão mais nova e atualiza o cache.
+      const res = await fetch(req);
+      if (res && res.status === 200) {
+        cache.put(req, res.clone());
+      }
+      return res;
+    } catch (e) {
+      // Sem internet: usa o que está guardado, ignorando ?v=... no endereço.
+      const hit = await cache.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      if (req.mode === "navigate") {
+        const page = await cache.match("./index.html", { ignoreSearch: true });
+        if (page) return page;
+      }
+      return Response.error();
+    }
+  })());
 });
